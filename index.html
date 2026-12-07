@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SakuMahasiswa</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--text:#1d2433;--muted:#6b7385;--brand:#1f7a5c;--soft:#e3f4ee;--danger:#c0392b;--warn:#d68910;--line:#e5e8f0}
+@media (prefers-color-scheme:dark){:root{--bg:#121620;--card:#1c2230;--text:#e8ecf4;--muted:#9aa3b5;--soft:#1d3a31;--line:#2a3242}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-top:env(safe-area-inset-top,0)}
+header{background:var(--brand);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;font-size:12px;opacity:.9}
+.banner{background:#fdf3e1;color:#8a5a00;font-size:12px;padding:8px 14px;text-align:center}
+nav{display:flex;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{flex:1;padding:12px 2px;border:0;background:none;color:var(--muted);font-size:13px;cursor:pointer;border-bottom:3px solid transparent}
+nav button.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+main,#auth{padding:14px;max-width:560px;margin:0 auto;padding-bottom:calc(14px + env(safe-area-inset-bottom,0))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px}
+.muted{color:var(--muted);font-size:12px}
+.big{font-size:26px;font-weight:700;margin:4px 0}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.in,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:14px;margin-top:6px}
+label{font-size:12px;color:var(--muted)}
+.btn{width:100%;margin-top:10px;padding:11px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.btn.ghost{background:var(--soft);color:var(--brand)}
+.btn.small{width:auto;margin:0;padding:7px 12px;font-size:12px}
+.hdr-btn{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
+.tx{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border-bottom:0}
+.tag{display:inline-block;font-size:11px;background:var(--soft);color:var(--brand);padding:2px 8px;border-radius:99px;margin-left:6px}
+.tag.off{opacity:.4}
+.inc{color:var(--brand);font-weight:600}.exp{color:var(--danger);font-weight:600}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bar>span{display:block;height:100%;background:var(--brand);transition:width .3s}
+.bar>span.warn{background:var(--warn)}.bar>span.over{background:var(--danger)}
+.alert{font-size:12px;padding:8px 10px;border-radius:8px;margin-top:6px}
+.alert.warn{background:#fdf3e1;color:#8a5a00}.alert.over{background:#fbe9e7;color:#8e2a1f}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
+.hidden{display:none!important}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:12px 0}
+.chat{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.msg{padding:9px 12px;border-radius:12px;font-size:13px;max-width:88%;line-height:1.4}
+.msg.u{background:var(--brand);color:#fff;align-self:flex-end}.msg.a{background:var(--soft);align-self:flex-start}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--text);padding:6px 10px;border-radius:99px;font-size:12px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>SakuMahasiswa</h1><p>Your Money, Your Rules, Your Future.</p></div>
+  <button class="hdr-btn hidden" id="btnLogout">Keluar</button>
+</header>
+<div id="banner" class="banner hidden">Mode demo: database belum dikonfigurasi, data hanya sementara. Lihat README.md.</div>
+
+<section id="auth" class="hidden">
+  <div class="card">
+    <h2>Masuk atau Daftar</h2>
+    <label>Nama (untuk pendaftaran)</label><input class="in" id="name" autocomplete="name">
+    <label>Email</label><input class="in" id="email" type="email" autocomplete="email">
+    <label>Password (minimal 6 karakter)</label><input class="in" id="password" type="password" autocomplete="current-password">
+    <button class="btn" id="btnLogin">Masuk</button>
+    <button class="btn ghost" id="btnRegister">Daftar akun baru</button>
+  </div>
+</section>
+
+<div id="app" class="hidden">
+<nav>
+  <button class="active" data-tab="home">Beranda</button>
+  <button data-tab="budget">Anggaran</button>
+  <button data-tab="goals">Target</button>
+  <button data-tab="streak">Streak</button>
+  <button data-tab="ai">Saku AI</button>
+</nav>
+<main>
+  <section id="tab-home">
+    <div class="card">
+      <span class="muted" id="hello">Saldo</span>
+      <div class="big" id="balance">Rp0</div>
+      <div class="row muted">
+        <div>Pemasukan bulan ini: <span class="inc" id="totalIn">Rp0</span></div>
+        <div>Pengeluaran bulan ini: <span class="exp" id="totalOut">Rp0</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Catat Transaksi</h2>
+      <div class="row">
+        <div><label>Jenis</label><select id="txType"><option value="out">Pengeluaran</option><option value="in">Pemasukan</option></select></div>
+        <div><label>Nominal (Rp)</label><input class="in" id="txAmount" type="number" min="1" placeholder="25000"></div>
+      </div>
+      <label>Kategori</label><select id="txCat"></select>
+      <label>Keterangan</label><input class="in" id="txNote" placeholder="Contoh: makan siang">
+      <button class="btn" id="btnAddTx">Simpan Transaksi</button>
+    </div>
+    <div class="card"><h2>Riwayat Transaksi</h2><div id="txList"></div></div>
+  </section>
+
+  <section id="tab-budget" class="hidden">
+    <div class="card">
+      <h2>Anggaran Bulanan per Kategori</h2>
+      <p class="muted" style="margin-top:0">Pengeluaran dihitung otomatis dari transaksi bulan ini. Peringatan muncul pada 75%, 90%, dan 100%.</p>
+      <div id="budgetList"></div>
+    </div>
+  </section>
+
+  <section id="tab-goals" class="hidden">
+    <div class="card">
+      <h2>Buat Target Tabungan</h2>
+      <label>Nama target</label><input class="in" id="goalName" placeholder="Contoh: Laptop baru">
+      <div class="row">
+        <div><label>Target (Rp)</label><input class="in" id="goalTarget" type="number" min="1" placeholder="5000000"></div>
+        <div><label>Tenggat</label><input class="in" id="goalDeadline" type="date"></div>
+      </div>
+      <button class="btn" id="btnAddGoal">Tambah Target</button>
+    </div>
+    <div class="card"><h2>Progres Tabungan</h2><div id="goalList"></div></div>
+  </section>
+
+  <section id="tab-streak" class="hidden">
+    <div class="card">
+      <h2>SakuStreak</h2>
+      <div class="row">
+        <div><div class="big" id="streakNum">0</div><span class="muted">hari beruntun</span></div>
+        <div><div class="big" id="lvlNum">1</div><span class="muted">level</span></div>
+      </div>
+      <div class="muted" id="xpText" style="margin-top:8px"></div>
+      <div class="bar"><span id="xpBar" style="width:0"></span></div>
+      <div class="muted">Streak Freeze: <strong id="freezeNum">1</strong> <button class="btn small ghost" id="btnFreeze" style="margin-left:8px">Pakai</button></div>
+    </div>
+    <div class="card"><h2>Misi Harian</h2><div id="missionList"></div></div>
+    <div class="card"><h2>Badge</h2><div id="badgeList"></div></div>
+  </section>
+
+  <section id="tab-ai" class="hidden">
+    <div class="card">
+      <h2>Saku AI</h2>
+      <p class="muted" style="margin-top:0">Mode demo: jawaban dibuat dari aturan sederhana dan data transaksimu, belum terhubung ke model AI sungguhan.</p>
+      <div class="chips" id="aiChips"></div>
+      <div class="chat" id="chatBox"></div>
+      <div style="display:flex;gap:8px"><input class="in" id="aiInput" placeholder="Tanya soal keuanganmu" style="margin:0"><button class="btn small" id="btnAsk">Kirim</button></div>
+    </div>
+  </section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
